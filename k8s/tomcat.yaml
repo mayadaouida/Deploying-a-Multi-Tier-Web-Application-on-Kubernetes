@@ -1,0 +1,76 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tomcat
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: tomcat
+  template:
+    metadata:
+      labels:
+        app: tomcat
+    spec:
+      containers:
+        - name: tomcat
+          image: vprofile-tomcat:1.1
+          imagePullPolicy: Never
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            runAsGroup: 10001
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+          ports:
+            - containerPort: 8080
+          env:
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: vprofile-secrets
+                  key: DB_PASSWORD
+            - name: RABBITMQ_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: vprofile-secrets
+                  key: RABBITMQ_PASSWORD
+            - name: RABBITMQ_USER
+              valueFrom:
+                secretKeyRef:
+                  name: vprofile-secrets
+                  key: RABBITMQ_USER
+            - name: JAVA_OPTS
+              value: '-Djdbc.driverClassName=com.mysql.cj.jdbc.Driver -Djdbc.url=jdbc:mysql://db01:3306/accounts?useUnicode=true\&characterEncoding=UTF-8\&zeroDateTimeBehavior=convertToNull -Djdbc.username=admin -Djdbc.password=$(DB_PASSWORD) -Dmemcached.active.host=mc01 -Dmemcached.active.port=11211 -Dmemcached.standBy.host=mc01 -Dmemcached.standBy.port=11211 -Drabbitmq.address=rmq01 -Drabbitmq.port=5672 -Drabbitmq.username=$(RABBITMQ_USER) -Drabbitmq.password=$(RABBITMQ_PASSWORD) -Delasticsearch.host=elasticsearch -Delasticsearch.port=9200 -Delasticsearch.cluster=vprofile -Delasticsearch.node=vprofilenode'
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 8080
+            initialDelaySeconds: 60
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 8080
+            initialDelaySeconds: 120
+            periodSeconds: 20
+          resources:
+            requests:
+              memory: "512Mi"
+              cpu: "500m"
+            limits:
+              memory: "1Gi"
+              cpu: "1"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: tomcat
+spec:
+  selector:
+    app: tomcat
+  ports:
+    - port: 8080
+      targetPort: 8080
