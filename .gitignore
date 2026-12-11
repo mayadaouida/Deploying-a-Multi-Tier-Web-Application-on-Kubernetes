@@ -6,3 +6,5 @@ database/init/01-accounts.sql
 database/init/01-db_backup.sql
 k8s/mariadb-init.yaml
 deployments-review.yaml
+
+database/init/*.sql
