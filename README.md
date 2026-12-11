@@ -186,6 +186,28 @@ Then access:
 http://VM_IP:8080/
 ```
 
+## Screenshots
+
+The following screenshots demonstrate the Kubernetes deployment and validation results.
+
+### 1. Kubernetes Pods
+![Kubernetes Pods](screenshots/01-pods.png)
+
+### 2. Deployments and Services
+![Deployments and Services](screenshots/02-deployments-services.png)
+
+### 3. Persistent Volume Claim
+![MariaDB PVC](screenshots/03-pvc.png)
+
+### 4. Application in Browser
+![Application](screenshots/04-application.png)
+
+### 5. HTTP Response Test
+![HTTP 200 Response](screenshots/05-http-test.png)
+
+### 6. Tomcat Security Configuration
+![Tomcat Security](screenshots/06-security.png)
+
 ## Validation
 
 The deployment was validated by checking:
